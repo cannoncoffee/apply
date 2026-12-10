@@ -112,6 +112,7 @@
 var QUESTIONS = [
   {id:'name', type:'text', label:'Name', help:'First and last name', required:true},
   {id:'birthdate', type:'date', label:'Birthdate', help:'Example: January 7, 2019', required:true},
+  {id:'over18', type:'radio', label:'Are you 18 or older?', required:true, options:['Yes','No']},   /* v10: "No" hides the interview-time question */
   {id:'email', type:'email', label:'Email', required:true},
   {id:'phone', type:'tel', label:'Phone number', required:true},
   {id:'education', type:'textarea', lines:5, label:'Tell us about your education', help:'Where did/do you attend? What did/do you study?', required:true},
@@ -224,6 +225,20 @@ function render(){
   var ot=document.getElementById('availOtherText');
   ot.onclick=function(e){e.stopPropagation();}; ot.oninput=function(){ if(ot.value.trim()) document.getElementById('availOther').checked=true; };
   document.getElementById('f_resume').onchange=function(e){ handleFile(e.target.files[0]); };
+  // v10: the interview-time question is shown only after "Are you 18 or older?" is answered Yes.
+  [].slice.call(document.querySelectorAll('input[name=over18]')).forEach(function(i){ i.onchange=updateSlotVisibility; });
+  updateSlotVisibility();
+}
+/* ---------- v10: 18+ gate ---------- */
+function over18Answer(){ var c=document.querySelector('input[name=over18]:checked'); return c?c.value:''; }
+function updateSlotVisibility(){
+  var card=document.querySelector('[data-q=slot]'); if(!card) return;
+  var show=over18Answer()==='Yes';
+  card.style.display=show?'':'none';
+  if(!show){   // hidden: drop any previously picked time (the client submits slot "none" for under-18 applicants)
+    [].slice.call(document.querySelectorAll('input[name=slot]')).forEach(function(i){i.checked=false;});
+    card.classList.remove('invalid');
+  }
 }
 function setFileInfo(msg, showRemove){
   var el=document.getElementById('fileinfo');
@@ -267,12 +282,14 @@ function collect(){
     else data[q.id]=(document.getElementById('f_'+q.id).value||'').trim();
   });
   data.website=document.querySelector('input[name=website]').value;
+  if(data.over18==='No') data.slot='none';   // v10: under 18 -> no interview slot
   return data;
 }
 function validate(data){
   var first=null;
   QUESTIONS.forEach(function(q){
     var v=data[q.id],bad=false,msg='This is a required question';
+    if(q.type==='slot' && data.over18!=='Yes') return;   // v10: interview-time question hidden unless "18 or older?" = Yes
     if(q.required){
       bad=Array.isArray(v)?v.length===0:!v;
       if(!bad && q.other && v.indexOf('Other')>=0 && !data[q.id+'OtherText']){ bad=true; msg='Please fill in the "Other" text'; }
@@ -298,7 +315,9 @@ document.getElementById('form').addEventListener('submit',function(ev){
       document.getElementById('form').style.display='none';
       document.getElementById('formhead').style.display='none';
       document.getElementById('done').style.display='block';
-      document.getElementById('doneMsg').textContent=(r.slotLabel==='None of these times work'
+      var under18=data.over18==='No';   // v10
+      document.querySelector('#done h2').textContent=under18?'Thank you for applying!':'Thank you - your application was submitted!';
+      document.getElementById('doneMsg').textContent=under18?"We've received your application and will keep it on file.":(r.slotLabel==='None of these times work'
         ? 'You chose: None of these times work for me. If we would like to meet, we will reach out to find a time.'
         : 'You selected: '+r.slotLabel+'. If we would like to interview you, we will contact you at the email or phone number you provided to confirm.');
       window.scrollTo(0,0);
@@ -310,7 +329,7 @@ document.getElementById('form').addEventListener('submit',function(ev){
     }
   }).catch(function(){banner('We could not reach the server, so your application was not submitted. Please check your connection and try again.');btn.disabled=false;btn.textContent='Submit';});
 });
-document.getElementById('clearAll').onclick=function(){if(true){document.getElementById('form').reset();resumeFile=null;setFileInfo('No file selected. (PDF, Word, or image - up to 10 MB)');banner('');document.querySelectorAll('.q.invalid').forEach(function(c){c.classList.remove('invalid');});}};
+document.getElementById('clearAll').onclick=function(){if(true){document.getElementById('form').reset();updateSlotVisibility();resumeFile=null;setFileInfo('No file selected. (PDF, Word, or image - up to 10 MB)');banner('');document.querySelectorAll('.q.invalid').forEach(function(c){c.classList.remove('invalid');});}};
 
 render();refreshSlots();setInterval(refreshSlots,30000);
 </script>

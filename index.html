@@ -18,6 +18,7 @@
   h1 { font-size:34px; font-weight:400; margin:0 0 6px; text-align:center; }
   .desc { text-align:center; font-size:15px; margin:0 auto; max-width:760px; }
   .loc { text-align:center; font-weight:700; font-size:15px; margin:10px 0 0; }
+  .yearround { text-align:center; font-weight:700; font-size:15px; margin:12px auto 0; max-width:620px; padding:10px 14px; background:#f5f5f5; border-left:4px solid #1f1f1f; border-radius:2px; }
   .rule { border:0; border-top:1px solid #9e9e9e; margin:18px 0 6px; }
   .req-note { color:var(--err); font-weight:700; font-size:13px; margin:0; }
   .q { display:grid; grid-template-columns:46px 1fr; margin-top:44px; }
@@ -48,23 +49,7 @@
   .q.invalid .q-title { color:var(--err); }
   .errmsg { display:none; color:var(--err); font-size:13px; margin-top:8px; }
   .q.invalid .errmsg { display:block; }
-  /* Interview slots */
-  .days { display:grid; gap:20px; margin-top:18px; }
-  .day h3 { font-size:15px; font-weight:700; margin:0 0 8px; }
-  .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-  .slot { position:relative; }
-  .slot input { position:absolute; opacity:0; pointer-events:none; }
-  .slot span { display:block; text-align:center; padding:8px 4px; border:1px solid #bdbdbd; border-radius:4px; cursor:pointer; font-size:13px; background:#fff; }
-  .slot span:hover { border-color:#1f1f1f; background:#f5f5f5; }
-  .slot input:checked + span { background:#1f1f1f; border-color:#1f1f1f; color:#fff; font-weight:700; }
-  .slot input:focus-visible + span { outline:2px solid #1f1f1f; outline-offset:2px; }
-  .slot input:disabled + span { background:#f1f1f1; color:#a6a6a6; text-decoration:line-through; cursor:not-allowed; border-style:dashed; }
-  .allbooked { display:none; background:#f5f5f5; border-left:4px solid #1f1f1f; padding:10px 14px; margin:14px 0 0; font-weight:700; font-size:14px; }
-  .nonewrap { margin-top:22px; }
-  .noneopt { display:flex; align-items:center; gap:12px; font-size:15px; cursor:pointer; font-weight:700; }
-  .noneopt input { width:18px; height:18px; accent-color:#444; margin:0; }
-  .nonehelp { margin:4px 0 0 30px; font-size:13px; color:#444; }
-  .clear { background:none; border:0; color:#1f1f1f; text-decoration:underline; cursor:pointer; font:inherit; padding:8px 0 0; }
+  .note { margin:40px 0 0 46px; padding:12px 16px; background:#f5f5f5; border-left:4px solid #1f1f1f; border-radius:2px; font-size:14px; }
   .actions { display:flex; align-items:center; justify-content:space-between; margin:48px 0 0 46px; }
   button.submit { background:#1f1f1f; color:#fff; border:0; border-radius:4px; padding:10px 28px; font:700 14px Roboto,Arial,sans-serif; cursor:pointer; }
   button.submit:hover { background:#000; }
@@ -75,7 +60,7 @@
   .done h2 { font-weight:400; font-size:26px; margin:30px 0 8px; }
   .hp { position:absolute; left:-9999px; }
   footer { text-align:center; color:#8a8a8a; font-size:12px; margin:48px 0 0; }
-  @media (max-width:520px){ input[type=text], input[type=email], input[type=tel], input[type=date]{width:100%;min-width:0;} .other-text{width:100% !important;} .banner{margin-left:0;} .wrap{padding:18px 14px 40px;} header.formhead,.actions,.banner,.done{padding-left:0;} .actions{margin-left:0;} .q{grid-template-columns:30px 1fr;} h1{font-size:28px;} }
+  @media (max-width:520px){ input[type=text], input[type=email], input[type=tel], input[type=date]{width:100%;min-width:0;} .other-text{width:100% !important;} .banner{margin-left:0;} .wrap{padding:18px 14px 40px;} header.formhead,.actions,.banner,.done{padding-left:0;} .actions{margin-left:0;} .note{margin-left:0;} .q{grid-template-columns:30px 1fr;} h1{font-size:28px;} }
 </style>
 </head>
 <body>
@@ -84,15 +69,16 @@
     <h1>Team Member Application</h1>
     <p class="desc">Thank you for your interest in joining our team! We recommend answering the following questions while sipping your favorite coffee beverage! : )</p>
     <p class="loc">This application is for our new location at 14035 Pennsylvania Avenue, Hagerstown.</p>
+    <p class="yearround" id="yearRound">Please note: This is a year-round position, not a seasonal job.</p>
     <hr class="rule">
     <p class="req-note">* Indicates required question</p>
   </header>
 
   <form id="form" novalidate>
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="banner" id="apiError" role="alert"></div>
     <div id="questions"></div>
     <div class="banner" id="banner" role="alert"></div>
+    <p class="note" id="contactNote"><strong>What happens next:</strong> Thank you for applying! If we'd like to move forward, we will contact you at the email or phone number you provided to set up an interview.</p>
     <div class="actions">
       <button type="submit" class="submit" id="submitBtn">Submit</button>
       <button type="button" class="clear" id="clearAll">Clear form</button>
@@ -112,7 +98,7 @@
 var QUESTIONS = [
   {id:'name', type:'text', label:'Name', help:'First and last name', required:true},
   {id:'birthdate', type:'date', label:'Birthdate', help:'Example: January 7, 2019', required:true},
-  {id:'over18', type:'radio', label:'Are you 18 or older?', required:true, options:['Yes','No']},   /* v10: "No" hides the interview-time question */
+  {id:'over18', type:'radio', label:'Are you 18 or older?', required:true, options:['Yes','No']},   /* screening only: the answer is stored for the team */
   {id:'email', type:'email', label:'Email', required:true},
   {id:'phone', type:'tel', label:'Phone number', required:true},
   {id:'education', type:'textarea', lines:5, label:'Tell us about your education', help:'Where did/do you attend? What did/do you study?', required:true},
@@ -124,6 +110,7 @@ var QUESTIONS = [
   {id:'availability', type:'checkbox', label:'What is your availability?', required:true, note:'Check all that apply.',
     options:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], other:true},
   {id:'hours', type:'text', label:'Preferred amount of hours per week?', required:true},
+  {id:'training', type:'radio', label:'If hired, are you available for training the first week of January?', required:true, options:['Yes','No']},
   {id:'position', type:'radio', label:'Are you interested in a barista position, kitchen staff, or both?', required:true,
     options:['Barista','Kitchen Staff','Both']},
   {id:'people', type:'textarea', lines:4, label:'Do you love to interact with people?', required:true},
@@ -131,23 +118,10 @@ var QUESTIONS = [
   {id:'brand', type:'textarea', lines:4, label:'Have you been to Cannon Coffee before? What do you know or love about us?', required:true},
   {id:'hobbies', type:'textarea', lines:4, label:'What hobbies or interests do you enjoy outside of work?', required:true},
   {id:'drink', type:'text', label:'Last but not least, what is your favorite drink? :)', required:true},
-  {id:'resume', type:'file', label:'Upload Resume', accept:'.pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.gif,.webp'},
-  {id:'slot', type:'slot', label:'If selected, what time would be best for an in-person interview?', required:true,
-    help:'Picking a time does not guarantee an interview - we will reach out if we would like to meet with you. Interviews are 15 minutes at 14035 Pennsylvania Avenue. Times already taken by other applicants are grayed out.'}
+  {id:'resume', type:'file', label:'Upload Resume', accept:'.pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.gif,.webp'}
 ];
 var MAX_FILE = 10*1024*1024;
 var OK_EXT = ['pdf','doc','docx','jpg','jpeg','png','heic','gif','webp'];
-
-/* ---------- Slot definitions (display only; server is the source of truth) ---------- */
-var DAYS = [
-  {date:'2026-12-12', label:'Saturday, December 12', start:'08:00', end:'10:30'},
-  {date:'2026-12-15', label:'Tuesday, December 15', start:'13:00', end:'16:00'}
-];
-function pad(n){return (n<10?'0':'')+n;}
-function fmt(hhmm){var p=hhmm.split(':'),h=+p[0],m=+p[1],ap=h>=12?'PM':'AM',h12=h%12||12;return h12+':'+pad(m)+' '+ap;}
-function daySlots(d){var out=[],s=d.start.split(':'),e=d.end.split(':'),t=+s[0]*60+ +s[1],end=+e[0]*60+ +e[1];
-  for(;t<end;t+=15){var a=pad(Math.floor(t/60))+':'+pad(t%60),b=pad(Math.floor((t+15)/60))+':'+pad((t+15)%60);
-    out.push({id:d.date+'T'+a,label:fmt(a)+' - '+fmt(b)});}return out;}
 
 /* ---------- Backend adapter: Apps Script web app JSON API (fetch, no google.script.run) ---------- */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzHKTBE6YDDf-vLRk5Gmq7PZK-nn2iCbtDKtPyP4rcYabsHzaWPUANNhtjfztlWuETm/exec';
@@ -156,10 +130,6 @@ function apiJson(r){
   return r.text().then(function(t){ try{ return JSON.parse(t); }catch(e){ throw new Error('bad response'); } });
 }
 var api = {
-  taken:function(){
-    return fetch(API_URL+'?api=slots&t='+Date.now(),{method:'GET',credentials:'omit',redirect:'follow'})
-      .then(apiJson).then(function(j){ if(!j||!j.ok||!Array.isArray(j.taken)) throw new Error('bad slots'); return j.taken; });
-  },
   submit:function(payload){
     var p={}; for(var k in payload) p[k]=payload[k];
     if(p.resume) p.resume={filename:p.resume.name,mimeType:p.resume.mime,data:p.resume.data};
@@ -168,11 +138,7 @@ var api = {
       .then(apiJson);
   }
 };
-function apiError(show){
-  var e=document.getElementById('apiError');
-  e.textContent=show?'We could not reach the Cannon Coffee application server, so interview times may be out of date. Please check your connection and reload this page. If this keeps happening, try opening this page in your phone\'s regular browser.':'';
-  e.classList.toggle('show',!!show);
-}
+
 
 /* ---------- Render ---------- */
 var qWrap=document.getElementById('questions');
@@ -206,39 +172,13 @@ function render(){
       html+='<div class="field filebox"><label class="filebtn" for="f_resume">Add file<input type="file" id="f_resume" accept="'+q.accept+'"></label>'+
             '<span class="fileinfo" id="fileinfo">No file selected. (PDF, Word, or image - up to 10 MB)</span></div>';
     }
-    else if(q.type==='slot'){
-      html+='<p class="allbooked" id="allBookedNote" style="display:none">All interview times are booked. Please choose "None of these times work for me" below.</p><div class="days">';
-      DAYS.forEach(function(d){
-        html+='<div class="day"><h3>'+esc(d.label)+', 2026 - '+fmt(d.start)+' - '+fmt(d.end)+' (Eastern)</h3><div class="slots">';
-        daySlots(d).forEach(function(s){
-          html+='<label class="slot"><input type="radio" name="slot" value="'+s.id+'"><span>'+s.label+'</span></label>';});
-        html+='</div></div>';});
-      html+='</div><div class="nonewrap"><label class="noneopt"><input type="radio" name="slot" value="none" id="slotNone"><span>None of these times work for me</span></label>'+
-            '<p class="nonehelp">That\'s okay - if we\'d like to meet, we\'ll reach out to find a time.</p></div>'+
-            '<button type="button" class="clear" id="clearSlot">Clear selection</button>';
-    }
     html+='<div class="errmsg" id="err_'+q.id+'">This is a required question</div></div></section>';
   });
   qWrap.innerHTML=html;
-  document.getElementById('clearSlot').onclick=function(){document.querySelectorAll('input[name=slot]').forEach(function(i){i.checked=false;});};
   // "Other:" text auto-checks the Other box
   var ot=document.getElementById('availOtherText');
   ot.onclick=function(e){e.stopPropagation();}; ot.oninput=function(){ if(ot.value.trim()) document.getElementById('availOther').checked=true; };
   document.getElementById('f_resume').onchange=function(e){ handleFile(e.target.files[0]); };
-  // v10: the interview-time question is shown only after "Are you 18 or older?" is answered Yes.
-  [].slice.call(document.querySelectorAll('input[name=over18]')).forEach(function(i){ i.onchange=updateSlotVisibility; });
-  updateSlotVisibility();
-}
-/* ---------- v10: 18+ gate ---------- */
-function over18Answer(){ var c=document.querySelector('input[name=over18]:checked'); return c?c.value:''; }
-function updateSlotVisibility(){
-  var card=document.querySelector('[data-q=slot]'); if(!card) return;
-  var show=over18Answer()==='Yes';
-  card.style.display=show?'':'none';
-  if(!show){   // hidden: drop any previously picked time (the client submits slot "none" for under-18 applicants)
-    [].slice.call(document.querySelectorAll('input[name=slot]')).forEach(function(i){i.checked=false;});
-    card.classList.remove('invalid');
-  }
 }
 function setFileInfo(msg, showRemove){
   var el=document.getElementById('fileinfo');
@@ -256,18 +196,6 @@ function handleFile(f){
     setFileInfo('Files submitted: '+f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB)', true); };
   r.readAsDataURL(f);
 }
-function applyTaken(list){
-  var set={};list.forEach(function(s){set[s]=1;});
-  var total=0, taken=0;
-  document.querySelectorAll('input[name=slot]').forEach(function(i){
-    if(i.value==='none'){ i.disabled=false; return; }          // the "none" choice is always available
-    total++;
-    if(set[i.value]){i.disabled=true;i.checked=false;i.parentNode.title='Already taken';taken++;}else{i.disabled=false;i.parentNode.title='';}});
-  var note=document.getElementById('allBookedNote');
-  if(note) note.style.display=(total>0 && taken>=total)?'block':'none';
-}
-function refreshSlots(){return api.taken().then(function(t){apiError(false);applyTaken(t);}).catch(function(){apiError(true);});}
-
 /* ---------- Collect / validate ---------- */
 function collect(){
   var data={};
@@ -276,20 +204,19 @@ function collect(){
       data[q.id]=[].slice.call(document.querySelectorAll('input[name='+q.id+']:checked')).map(function(i){return i.value;});
       if(q.other) data[q.id+'OtherText']=(document.getElementById('availOtherText').value||'').trim();
     }
-    else if(q.type==='slot'||q.type==='radio'){var c=document.querySelector('input[name='+q.id+']:checked');data[q.id]=c?c.value:'';
+    else if(q.type==='radio'){var c=document.querySelector('input[name='+q.id+']:checked');data[q.id]=c?c.value:'';
       if(q.details) data[q.id+'Details']=(document.getElementById('f_'+q.id+'Details').value||'').trim();}
     else if(q.type==='file'){ if(resumeFile) data.resume=resumeFile; }
     else data[q.id]=(document.getElementById('f_'+q.id).value||'').trim();
   });
   data.website=document.querySelector('input[name=website]').value;
-  if(data.over18==='No') data.slot='none';   // v10: under 18 -> no interview slot
+  data.slot='none'; data.slotId='none';   // v11: no interview calendar; sent so the server (old or new) never books a slot
   return data;
 }
 function validate(data){
   var first=null;
   QUESTIONS.forEach(function(q){
     var v=data[q.id],bad=false,msg='This is a required question';
-    if(q.type==='slot' && data.over18!=='Yes') return;   // v10: interview-time question hidden unless "18 or older?" = Yes
     if(q.required){
       bad=Array.isArray(v)?v.length===0:!v;
       if(!bad && q.other && v.indexOf('Other')>=0 && !data[q.id+'OtherText']){ bad=true; msg='Please fill in the "Other" text'; }
@@ -315,23 +242,19 @@ document.getElementById('form').addEventListener('submit',function(ev){
       document.getElementById('form').style.display='none';
       document.getElementById('formhead').style.display='none';
       document.getElementById('done').style.display='block';
-      var under18=data.over18==='No';   // v10
+      var under18=data.over18==='No';
       document.querySelector('#done h2').textContent=under18?'Thank you for applying!':'Thank you - your application was submitted!';
-      document.getElementById('doneMsg').textContent=under18?"We've received your application and will keep it on file.":(r.slotLabel==='None of these times work'
-        ? 'You chose: None of these times work for me. If we would like to meet, we will reach out to find a time.'
-        : 'You selected: '+r.slotLabel+'. If we would like to interview you, we will contact you at the email or phone number you provided to confirm.');
+      document.getElementById('doneMsg').textContent=under18?"We've received your application and will keep it on file.":"If we'd like to move forward, we will contact you at the email or phone number you provided to set up an interview.";
       window.scrollTo(0,0);
     } else {
-      if(r&&r.error==='slot_taken'){banner('Sorry - that interview time was just taken by someone else. Please pick another time.');
-        applyTaken(r.taken||[]);var c=document.querySelector('[data-q=slot]');c.classList.add('invalid');c.scrollIntoView({behavior:'smooth',block:'center'});}
-      else banner((r&&r.message)||'Something went wrong. Please try again.');
+            banner((r&&r.message)||'Something went wrong. Please try again.');
       btn.disabled=false;btn.textContent='Submit';
     }
   }).catch(function(){banner('We could not reach the server, so your application was not submitted. Please check your connection and try again.');btn.disabled=false;btn.textContent='Submit';});
 });
-document.getElementById('clearAll').onclick=function(){if(true){document.getElementById('form').reset();updateSlotVisibility();resumeFile=null;setFileInfo('No file selected. (PDF, Word, or image - up to 10 MB)');banner('');document.querySelectorAll('.q.invalid').forEach(function(c){c.classList.remove('invalid');});}};
+document.getElementById('clearAll').onclick=function(){if(true){document.getElementById('form').reset();resumeFile=null;setFileInfo('No file selected. (PDF, Word, or image - up to 10 MB)');banner('');document.querySelectorAll('.q.invalid').forEach(function(c){c.classList.remove('invalid');});}};
 
-render();refreshSlots();setInterval(refreshSlots,30000);
+render();
 </script>
 </body>
 </html>
